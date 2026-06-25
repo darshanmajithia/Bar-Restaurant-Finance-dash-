@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F&amp;B Finance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+--bg:#F5F5F7;--surface:#FFFFFF;--border:#E5E5EA;--border-light:#F2F2F7;
+--t1:#1D1D1F;--t2:#6E6E73;--t3:#AEAEB2;
+--blue:#0071E3;--blue-s:#EBF3FE;--green:#30D158;--green-s:#EAFAF0;
+--red:#FF3B30;--red-s:#FFF0EF;--orange:#FF9F0A;--orange-s:#FFF8EC;
+--purple:#BF5AF2;--purple-s:#F7EEFE;--teal:#32ADE6;--teal-s:#EBF7FD;
+--accent:#32ADE6;--accent-grad:linear-gradient(135deg,#32ADE6,#0071E3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--t1);font-size:13px;-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{width:220px;background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);border-right:1px solid var(--border);position:fixed;height:100vh;display:flex;flex-direction:column;z-index:20}
+.logo{display:flex;align-items:center;gap:10px;padding:18px 18px;border-bottom:1px solid var(--border)}
+.logo-ic{width:32px;height:32px;border-radius:9px;background:var(--accent-grad);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
+.logo-tx b{font-size:14px;font-weight:700;display:block;letter-spacing:-0.3px}
+.logo-tx span{font-size:10.5px;color:var(--t2)}
+.nav{flex:1;overflow-y:auto;padding:12px 10px}
+.nav-sec{font-size:9.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--t3);font-weight:700;padding:12px 10px 6px}
+.nav-i{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--t2);font-weight:500;font-size:12.5px;margin-bottom:1px}
+.nav-i:hover{background:var(--border-light)}
+.nav-i.active{background:var(--blue-s);color:var(--blue);font-weight:600}
+.nav-i svg{width:15px;height:15px;flex-shrink:0}
+.side-ft{padding:12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.side-ft b{font-size:12px;display:block}.side-ft span{font-size:10px;color:var(--t2)}
+/* Main */
+.main{flex:1;margin-left:220px}
+.topbar{height:60px;background:rgba(255,255,255,0.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.topbar h1{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.topbar .sub{font-size:12px;color:var(--t2)}
+.tb-r{display:flex;align-items:center;gap:14px}
+.periods{display:flex;background:var(--border-light);border-radius:8px;padding:3px}
+.periods button{border:none;background:none;padding:5px 11px;border-radius:6px;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--t2);cursor:pointer}
+.periods button.active{background:#fff;color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+.exp{background:var(--blue);color:#fff;border:none;padding:8px 14px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.content{padding:22px 24px}
+.page{display:none}.page.active{display:block;animation:fadeUp 0.35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.g31{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.g13{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:12px}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;transition:box-shadow .2s}
+.card:hover{box-shadow:0 6px 20px rgba(0,0,0,0.07)}
+.card h3{font-size:13.5px;font-weight:700;margin-bottom:2px}
+.card .csub{font-size:11px;color:var(--t2);margin-bottom:12px}
+/* KPI */
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.kpi:hover{box-shadow:0 6px 20px rgba(0,0,0,0.07)}
+.kpi-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.kpi-ic svg{width:18px;height:18px;color:#fff}
+.kpi-lb{font-size:10.5px;text-transform:uppercase;letter-spacing:0.07em;color:var(--t3);font-weight:600}
+.kpi-vl{font-size:23px;font-weight:700;letter-spacing:-0.5px;margin:3px 0 8px}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.pill.up{background:var(--green-s);color:#1A9E42}.pill.dn{background:var(--red-s);color:#CC2F26}.pill.wn{background:var(--orange-s);color:#C07500}
+.kpi-ft{font-size:10.5px;color:var(--t2);margin-left:6px}
+.ic-teal{background:var(--accent-grad)}.ic-blue{background:linear-gradient(135deg,#0071E3,#0a84ff)}
+.ic-green{background:linear-gradient(135deg,#30D158,#28b14b)}.ic-orange{background:linear-gradient(135deg,#FF9F0A,#ff8c00)}
+.ic-red{background:linear-gradient(135deg,#FF3B30,#e0322a)}.ic-purple{background:linear-gradient(135deg,#BF5AF2,#a93de0)}
+/* alert */
+.alert{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 14px}
+.al-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.al-dot svg{width:15px;height:15px;color:#fff}
+.alert b{font-size:13px;font-weight:600;display:block;margin-bottom:1px}.alert span{font-size:11.5px;color:var(--t2)}
+/* legend */
+.legend{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);font-weight:500}
+.lg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.chart-wrap{position:relative;height:240px}
+.chart-wrap.sm{height:200px}
+/* waterfall */
+.wf{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.wf-lb{width:120px;font-size:12px;color:var(--t2);flex-shrink:0}
+.wf-tr{flex:1;height:20px;background:var(--border-light);border-radius:5px;position:relative;overflow:hidden}
+.wf-fl{height:100%;border-radius:5px;display:flex;align-items:center;padding:0 7px;color:#fff;font-size:10.5px;font-weight:700}
+.wf-vl{width:64px;text-align:right;font-size:12px;font-weight:700;flex-shrink:0}
+/* progress */
+.pr{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.pr-lb{width:140px;font-size:12px;color:var(--t2);flex-shrink:0}
+.pr-tr{flex:1;height:7px;background:var(--border-light);border-radius:4px;overflow:hidden}
+.pr-fl{height:100%;border-radius:4px}
+.pr-vl{width:52px;text-align:right;font-size:12px;font-weight:700}
+/* table */
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;color:var(--t3);text-align:left;padding:9px 10px;border-bottom:1px solid var(--border-light)}
+td{font-size:12px;padding:9px 10px;border-bottom:1px solid var(--border-light)}
+tr:hover td{background:var(--bg)}
+.tp{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px}
+.tp.g{background:var(--green-s);color:#1A9E42}.tp.o{background:var(--orange-s);color:#C07500}.tp.r{background:var(--red-s);color:#CC2F26}
+/* mini strip */
+.mini{display:flex;border-top:1px solid var(--border-light);margin-top:12px;padding-top:12px}
+.mini div{flex:1;text-align:center}
+.mini .ml{font-size:10px;text-transform:uppercase;color:var(--t3);font-weight:600}
+.mini .mv{font-size:18px;font-weight:700;margin-top:2px}
+/* insight */
+.insight{border-radius:10px;padding:13px 14px;margin-bottom:12px}
+.insight.b{background:var(--blue-s)}.insight.o{background:var(--orange-s)}.insight.g{background:var(--green-s)}.insight.r{background:var(--red-s)}
+.insight b{font-size:12.5px;font-weight:700;display:block;margin-bottom:2px}.insight span{font-size:12px;color:var(--t2)}
+/* breadcrumb */
+.bc{font-size:12px;color:var(--t2);margin-bottom:14px}.bc a{color:var(--blue);cursor:pointer;text-decoration:none}
+/* drilldown */
+.dd{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;position:relative;transition:box-shadow .2s}
+.dd:hover{box-shadow:0 6px 20px rgba(0,0,0,0.07)}
+.dd:hover .arr{transform:translateX(4px)}
+.dd-ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.dd-ic svg{width:22px;height:22px;color:#fff}
+.dd h4{font-size:14px;font-weight:700;margin-bottom:3px}
+.dd p{font-size:11.5px;color:var(--t2);line-height:1.45;margin-bottom:10px}
+.dd .ds{font-size:11px;color:var(--t3);font-weight:600}
+.arr{position:absolute;right:16px;bottom:16px;color:var(--t3);transition:transform .2s;font-size:16px}
+.sec-t{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--t3);font-weight:700;margin:4px 0 10px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><div class="logo-ic">F</div><div class="logo-tx"><b>F&amp;B Finance</b><span>Bar &amp; Restaurant FP&amp;A</span></div></div>
+  <nav class="nav">
+    <div class="nav-sec">Main</div>
+    <div class="nav-i active" onclick="showPage('overview',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Overview</div>
+    <div class="nav-i" onclick="showPage('outlet',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Outlet Performance</div>
+    <div class="nav-i" onclick="showPage('pl',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>P&amp;L Analysis</div>
+    <div class="nav-i" onclick="showPage('menu',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>Menu Engineering</div>
+    <div class="nav-sec">Analytics</div>
+    <div class="nav-i" onclick="showPage('cost',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Cost &amp; Labour</div>
+    <div class="nav-i" onclick="showPage('bva',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Budget vs Actual</div>
+    <div class="nav-i" onclick="showPage('wc',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Working Capital</div>
+    <div class="nav-i" onclick="showPage('cash',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Cash Flow</div>
+    <div class="nav-sec">Reports</div>
+    <div class="nav-i" onclick="showPage('returns',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Capital Returns</div>
+    <div class="nav-i" onclick="showPage('ifrs',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>IFRS &amp; Compliance</div>
+  </nav>
+  <div class="side-ft"><div class="avatar">DM</div><div><b>CA Darshan Majithia</b><span>FP&amp;A Manager</span></div></div>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div><h1 id="pt">F&amp;B Performance Overview</h1><div class="sub" id="ps">Portfolio-wide bar and restaurant financials</div></div>
+  <div class="tb-r">
+    <div class="periods"><button>WTD</button><button>MTD</button><button class="active">QTD</button><button>YTD</button></div>
+    <button class="exp">Export</button>
+  </div>
+</div>
+<div class="content">
+
+<!-- ===================== OVERVIEW ===================== -->
+<div class="page active" id="overview">
+  <!-- alerts -->
+  <div class="g3">
+    <div class="alert"><div class="al-dot" style="background:var(--red)"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><b>Beverage cost above target</b><span>Sky Bar at 24.8% vs 22% target, margin leakage on premium spirits</span></div></div>
+    <div class="alert"><div class="al-dot" style="background:var(--orange)"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div><b>Labour % trending up</b><span>Group labour at 29.4% of revenue, 1.4 pts over the 28% ceiling</span></div></div>
+    <div class="alert"><div class="al-dot" style="background:var(--green)"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><b>Spend per cover up 6.2%</b><span>Average check growth led by Riverside Grill set menu and pairings</span></div></div>
+  </div>
+
+  <!-- KPI stack: the F&B KPIs -->
+  <div class="sec-t">Key F&amp;B KPIs</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="kpi-lb">F&amp;B Revenue</div><div class="kpi-vl">AED 148.6M</div><div><span class="pill up">▲ 9.3%</span><span class="kpi-ft">vs PY</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-orange"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/></svg></div><div class="kpi-lb">Food Cost %</div><div class="kpi-vl">28.4%</div><div><span class="pill up">▼ 60 bps</span><span class="kpi-ft">vs budget 29.0%</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-purple"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 22h8M12 11v11M5 3h14l-1 7a6 6 0 0 1-12 0z"/></svg></div><div class="kpi-lb">Beverage Cost %</div><div class="kpi-vl">22.6%</div><div><span class="pill wn">▲ 80 bps</span><span class="kpi-ft">vs target 22.0%</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="14" y="6" width="3" height="12"/></svg></div><div class="kpi-lb">Avg Spend / Cover</div><div class="kpi-vl">AED 214</div><div><span class="pill up">▲ 6.2%</span><span class="kpi-ft">vs PY AED 202</span></div></div>
+  </div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div><div class="kpi-lb">Table Turnover</div><div class="kpi-vl">2.8x</div><div><span class="pill up">▲ 0.3x</span><span class="kpi-ft">covers per seating</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-red"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></div><div class="kpi-lb">Labour % of Rev</div><div class="kpi-vl">29.4%</div><div><span class="pill wn">▲ 90 bps</span><span class="kpi-ft">vs ceiling 28.0%</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="kpi-lb">Prime Cost %</div><div class="kpi-vl">58.0%</div><div><span class="pill up">▼ 40 bps</span><span class="kpi-ft">food+bev+labour</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-orange"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div><div class="kpi-lb">Waste / Spoilage %</div><div class="kpi-vl">3.1%</div><div><span class="pill up">▼ 50 bps</span><span class="kpi-ft">of food purchases</span></div></div>
+  </div>
+
+  <!-- summary charts -->
+  <div class="g2">
+    <div class="card"><h3>Wet vs Dry Revenue Split</h3><div class="csub">Beverage (wet) and food (dry) sales by month, AED M</div>
+      <div class="legend"><span class="lg"><i style="background:var(--teal)"></i>Dry (Food)</span><span class="lg"><i style="background:var(--purple)"></i>Wet (Beverage)</span></div>
+      <div class="chart-wrap"><canvas id="cWetDry" role="img" aria-label="Wet versus dry revenue stacked bar"></canvas></div>
+    </div>
+    <div class="card"><h3>Prime Cost Trend vs 60% Target</h3><div class="csub">Combined food, beverage and labour as % of revenue</div>
+      <div class="legend"><span class="lg"><i style="background:var(--blue)"></i>Prime Cost %</span><span class="lg"><i style="background:var(--red)"></i>60% Target</span></div>
+      <div class="chart-wrap"><canvas id="cPrime" role="img" aria-label="Prime cost trend line"></canvas></div>
+    </div>
+  </div>
+
+  <!-- drilldowns -->
+  <div class="sec-t">Drill Down</div>
+  <div class="g3">
+    <div class="dd" onclick="showPage('outlet',document.querySelectorAll('.nav-i')[1])"><div class="dd-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><h4>Outlet Performance</h4><p>Outlet-level P&amp;L, covers, average check and margin across all concepts.</p><div class="ds">8 outlets · AED 148.6M</div><span class="arr">→</span></div>
+    <div class="dd" onclick="showPage('menu',document.querySelectorAll('.nav-i')[3])"><div class="dd-ic ic-purple"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div><h4>Menu Engineering</h4><p>Stars, plough-horses, puzzles and dogs by popularity and margin.</p><div class="ds">214 menu items</div><span class="arr">→</span></div>
+    <div class="dd" onclick="showPage('cost',document.querySelectorAll('.nav-i')[4])"><div class="dd-ic ic-orange"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div><h4>Cost &amp; Labour</h4><p>Food, beverage, labour, waste and procurement cost drivers.</p><div class="ds">Prime cost 58.0%</div><span class="arr">→</span></div>
+  </div>
+</div>
+
+<!-- ===================== OUTLET PERFORMANCE ===================== -->
+<div class="page" id="outlet">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › Outlet Performance</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-3"/></svg></div><div class="kpi-lb">Active Outlets</div><div class="kpi-vl">8</div><div><span class="pill up">▲ 1</span><span class="kpi-ft">new opening Q3</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="kpi-lb">Total Covers (QTD)</div><div class="kpi-vl">694K</div><div><span class="pill up">▲ 4.8%</span><span class="kpi-ft">vs PY</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="kpi-lb">Best Outlet GOP %</div><div class="kpi-vl">34.2%</div><div><span class="pill up">▲ Riverside Grill</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-red"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></div><div class="kpi-lb">Watch Outlet GOP %</div><div class="kpi-vl">11.4%</div><div><span class="pill dn">▼ Sky Bar</span></div></div>
+  </div>
+  <div class="g31">
+    <div class="card"><h3>Revenue by Outlet</h3><div class="csub">QTD F&amp;B revenue, AED M</div>
+      <div class="chart-wrap"><canvas id="cOutletRev" role="img" aria-label="Revenue by outlet bar"></canvas></div>
+    </div>
+    <div class="card"><h3>Cover Mix by Concept</h3><div class="csub">Share of total covers</div>
+      <div class="legend"><span class="lg"><i style="background:var(--teal)"></i>Casual</span><span class="lg"><i style="background:var(--blue)"></i>Fine Dining</span><span class="lg"><i style="background:var(--purple)"></i>Bar</span></div>
+      <div class="chart-wrap sm"><canvas id="cCoverMix" role="img" aria-label="Cover mix donut"></canvas></div>
+    </div>
+  </div>
+  <div class="card"><h3>Outlet P&amp;L Summary</h3><div class="csub">Cover economics and margin by outlet</div>
+    <table><thead><tr><th>Outlet</th><th>Concept</th><th>Covers</th><th>Avg Check</th><th>Revenue (M)</th><th>Food %</th><th>Bev %</th><th>Labour %</th><th>GOP %</th></tr></thead><tbody>
+      <tr><td>Riverside Grill</td><td>Fine Dining</td><td>78,400</td><td>AED 318</td><td>24.9</td><td>27.1%</td><td>21.0%</td><td>26.8%</td><td><span class="tp g">34.2%</span></td></tr>
+      <tr><td>The Larder</td><td>Casual</td><td>142,600</td><td>AED 148</td><td>21.1</td><td>29.4%</td><td>19.2%</td><td>28.1%</td><td><span class="tp g">29.6%</span></td></tr>
+      <tr><td>Sky Bar</td><td>Bar</td><td>61,200</td><td>AED 196</td><td>12.0</td><td>14.8%</td><td>24.8%</td><td>33.6%</td><td><span class="tp r">11.4%</span></td></tr>
+      <tr><td>Marina Brasserie</td><td>Casual</td><td>118,900</td><td>AED 172</td><td>20.5</td><td>30.1%</td><td>20.6%</td><td>28.9%</td><td><span class="tp o">24.8%</span></td></tr>
+      <tr><td>Ember &amp; Oak</td><td>Fine Dining</td><td>54,300</td><td>AED 286</td><td>15.5</td><td>28.0%</td><td>22.4%</td><td>27.5%</td><td><span class="tp g">30.9%</span></td></tr>
+      <tr><td>Courtyard Cafe</td><td>Casual</td><td>134,700</td><td>AED 121</td><td>16.3</td><td>31.2%</td><td>17.0%</td><td>29.6%</td><td><span class="tp o">22.1%</span></td></tr>
+      <tr><td>The Cellar</td><td>Bar</td><td>49,800</td><td>AED 224</td><td>11.2</td><td>16.2%</td><td>23.1%</td><td>31.0%</td><td><span class="tp o">19.8%</span></td></tr>
+      <tr><td>Sea Salt</td><td>Fine Dining</td><td>54,100</td><td>AED 314</td><td>17.0</td><td>27.6%</td><td>21.8%</td><td>27.0%</td><td><span class="tp g">31.4%</span></td></tr>
+    </tbody></table>
+    <div class="mini"><div><div class="ml">Portfolio Covers</div><div class="mv" style="color:var(--teal)">694K</div></div><div><div class="ml">Blended Avg Check</div><div class="mv" style="color:var(--blue)">AED 214</div></div><div><div class="ml">Blended GOP %</div><div class="mv" style="color:var(--green)">25.6%</div></div></div>
+  </div>
+</div>
+
+<!-- ===================== P&L ===================== -->
+<div class="page" id="pl">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › P&amp;L Analysis</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="kpi-lb">Total Revenue</div><div class="kpi-vl">AED 148.6M</div><div><span class="pill up">▲ 9.3%</span><span class="kpi-ft">vs PY</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="kpi-lb">Gross Profit</div><div class="kpi-vl">AED 73.8M</div><div><span class="pill up">▲ 49.7% mgn</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><div class="kpi-lb">GOP</div><div class="kpi-vl">AED 38.0M</div><div><span class="pill up">▲ 25.6% mgn</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-purple"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="kpi-lb">EBITDA</div><div class="kpi-vl">AED 27.5M</div><div><span class="pill up">▲ 18.5% mgn</span></div></div>
+  </div>
+  <div class="g31">
+    <div class="card"><h3>Revenue to EBITDA Bridge</h3><div class="csub">QTD, AED M</div>
+      <div class="wf"><div class="wf-lb">Revenue</div><div class="wf-tr"><div class="wf-fl" style="width:100%;background:var(--teal)">148.6</div></div><div class="wf-vl" style="color:var(--teal)">148.6</div></div>
+      <div class="wf"><div class="wf-lb">Food Cost</div><div class="wf-tr"><div class="wf-fl" style="width:28%;background:var(--red)">-42.2</div></div><div class="wf-vl" style="color:var(--red)">-42.2</div></div>
+      <div class="wf"><div class="wf-lb">Beverage Cost</div><div class="wf-tr"><div class="wf-fl" style="width:22%;background:var(--red)">-32.6</div></div><div class="wf-vl" style="color:var(--red)">-32.6</div></div>
+      <div class="wf"><div class="wf-lb">Labour</div><div class="wf-tr"><div class="wf-fl" style="width:29%;background:var(--orange)">-43.7</div></div><div class="wf-vl" style="color:var(--orange)">-43.7</div></div>
+      <div class="wf"><div class="wf-lb">Other Opex</div><div class="wf-tr"><div class="wf-fl" style="width:18%;background:var(--orange)">-26.6</div></div><div class="wf-vl" style="color:var(--orange)">-26.6</div></div>
+      <div class="wf"><div class="wf-lb">EBITDA</div><div class="wf-tr"><div class="wf-fl" style="width:18.5%;background:var(--green)">27.5</div></div><div class="wf-vl" style="color:var(--green)">27.5</div></div>
+    </div>
+    <div class="card"><h3>Cost Structure</h3><div class="csub">% of revenue</div>
+      <div class="legend"><span class="lg"><i style="background:var(--red)"></i>Food</span><span class="lg"><i style="background:var(--purple)"></i>Beverage</span><span class="lg"><i style="background:var(--orange)"></i>Labour</span><span class="lg"><i style="background:var(--t3)"></i>Other</span></div>
+      <div class="chart-wrap sm"><canvas id="cCostMix" role="img" aria-label="Cost structure donut"></canvas></div>
+    </div>
+  </div>
+  <div class="card"><h3>Monthly Revenue and Margin</h3><div class="csub">Revenue bars with GOP % line</div>
+    <div class="legend"><span class="lg"><i style="background:var(--teal)"></i>Revenue AED M</span><span class="lg"><i style="background:var(--green)"></i>GOP %</span></div>
+    <div class="chart-wrap"><canvas id="cMonthly" role="img" aria-label="Monthly revenue and margin"></canvas></div>
+  </div>
+</div>
+
+<!-- ===================== MENU ENGINEERING ===================== -->
+<div class="page" id="menu">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › Menu Engineering</div>
+  <div class="insight b"><b>Menu engineering matrix</b><span>Items plotted by popularity (cover mix %) against contribution margin. Stars are high on both; dogs are low on both and are candidates for delisting or rework.</span></div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="kpi-lb">Stars</div><div class="kpi-vl">38</div><div><span class="pill up">high margin · high vol</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg></div><div class="kpi-lb">Plough-horses</div><div class="kpi-vl">61</div><div><span class="pill wn">low margin · high vol</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-purple"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5"/></svg></div><div class="kpi-lb">Puzzles</div><div class="kpi-vl">42</div><div><span class="pill wn">high margin · low vol</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-red"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div class="kpi-lb">Dogs</div><div class="kpi-vl">29</div><div><span class="pill dn">low margin · low vol</span></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Menu Mix Quadrant</h3><div class="csub">Each point is a menu item; size scaled to revenue</div>
+      <div class="chart-wrap"><canvas id="cMenuScatter" role="img" aria-label="Menu engineering scatter"></canvas></div>
+    </div>
+    <div class="card"><h3>Top Contribution Items</h3><div class="csub">Contribution margin per item, AED</div>
+      <table><thead><tr><th>Item</th><th>Class</th><th>Mix %</th><th>CM / Cover</th></tr></thead><tbody>
+        <tr><td>Wagyu Striploin</td><td><span class="tp g">Star</span></td><td>4.2%</td><td>AED 142</td></tr>
+        <tr><td>Lobster Linguine</td><td><span class="tp g">Star</span></td><td>3.8%</td><td>AED 118</td></tr>
+        <tr><td>Signature Negroni</td><td><span class="tp g">Star</span></td><td>5.1%</td><td>AED 64</td></tr>
+        <tr><td>Truffle Risotto</td><td><span class="tp o">Puzzle</span></td><td>1.4%</td><td>AED 96</td></tr>
+        <tr><td>Margherita Pizza</td><td><span class="tp o">Plough</span></td><td>6.7%</td><td>AED 38</td></tr>
+        <tr><td>Soup of the Day</td><td><span class="tp r">Dog</span></td><td>0.6%</td><td>AED 14</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== COST & LABOUR ===================== -->
+<div class="page" id="cost">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › Cost &amp; Labour</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-orange"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/></svg></div><div class="kpi-lb">Food Cost %</div><div class="kpi-vl">28.4%</div><div><span class="pill up">▼ 60 bps</span><span class="kpi-ft">vs budget</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-purple"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 22h8M12 11v11M5 3h14l-1 7a6 6 0 0 1-12 0z"/></svg></div><div class="kpi-lb">Beverage Cost %</div><div class="kpi-vl">22.6%</div><div><span class="pill wn">▲ 80 bps</span><span class="kpi-ft">vs target</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-red"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="kpi-lb">Labour % of Rev</div><div class="kpi-vl">29.4%</div><div><span class="pill wn">▲ 90 bps</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></div><div class="kpi-lb">Waste / Spoilage %</div><div class="kpi-vl">3.1%</div><div><span class="pill up">▼ 50 bps</span></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Food &amp; Beverage Cost % Trend</h3><div class="csub">Monthly vs targets</div>
+      <div class="legend"><span class="lg"><i style="background:var(--orange)"></i>Food %</span><span class="lg"><i style="background:var(--purple)"></i>Beverage %</span></div>
+      <div class="chart-wrap"><canvas id="cCostTrend" role="img" aria-label="Food and beverage cost trend"></canvas></div>
+    </div>
+    <div class="card"><h3>Labour % Trend vs 28% Ceiling</h3><div class="csub">Group labour as % of revenue</div>
+      <div class="legend"><span class="lg"><i style="background:var(--red)"></i>Labour %</span><span class="lg"><i style="background:var(--t3)"></i>28% Ceiling</span></div>
+      <div class="chart-wrap"><canvas id="cLabour" role="img" aria-label="Labour percent trend"></canvas></div>
+    </div>
+  </div>
+  <div class="card"><h3>Cost Lines as % of Revenue vs Budget</h3><div class="csub">Major operating cost drivers</div>
+    <div class="pr"><div class="pr-lb">Food Cost</div><div class="pr-tr"><div class="pr-fl" style="width:71%;background:var(--green)"></div></div><div class="pr-vl">28.4%</div><span class="tp g" style="margin-left:8px">▼ 0.6</span></div>
+    <div class="pr"><div class="pr-lb">Beverage Cost</div><div class="pr-tr"><div class="pr-fl" style="width:57%;background:var(--orange)"></div></div><div class="pr-vl">22.6%</div><span class="tp o" style="margin-left:8px">▲ 0.6</span></div>
+    <div class="pr"><div class="pr-lb">Labour</div><div class="pr-tr"><div class="pr-fl" style="width:74%;background:var(--red)"></div></div><div class="pr-vl">29.4%</div><span class="tp r" style="margin-left:8px">▲ 1.4</span></div>
+    <div class="pr"><div class="pr-lb">Waste / Spoilage</div><div class="pr-tr"><div class="pr-fl" style="width:31%;background:var(--green)"></div></div><div class="pr-vl">3.1%</div><span class="tp g" style="margin-left:8px">▼ 0.5</span></div>
+    <div class="pr"><div class="pr-lb">Energy &amp; Utilities</div><div class="pr-tr"><div class="pr-fl" style="width:42%;background:var(--orange)"></div></div><div class="pr-vl">4.2%</div><span class="tp o" style="margin-left:8px">▲ 0.2</span></div>
+    <div class="insight g" style="margin-top:14px"><b>Procurement opportunity</b><span>Consolidating beverage suppliers across the two bar concepts is modelled to recover 70 to 90 bps of beverage cost, similar to the occupancy-based rate negotiation that delivered AED 140K in supplier savings.</span></div>
+  </div>
+</div>
+
+<!-- ===================== BUDGET VS ACTUAL ===================== -->
+<div class="page" id="bva">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › Budget vs Actual</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="kpi-lb">Revenue vs Budget</div><div class="kpi-vl">+3.4%</div><div><span class="pill up">▲ AED 4.9M</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg></div><div class="kpi-lb">EBITDA vs Budget</div><div class="kpi-vl">+1.8%</div><div><span class="pill up">▲ AED 0.5M</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-orange"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg></div><div class="kpi-lb">Labour Variance</div><div class="kpi-vl">-AED 1.3M</div><div><span class="pill dn">over budget</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="kpi-lb">Forecast Accuracy</div><div class="kpi-vl">96.6%</div><div><span class="pill up">▲ 1.2 pts</span></div></div>
+  </div>
+  <div class="card"><h3>Revenue Variance by Outlet vs Budget</h3><div class="csub">AED M, actual against plan</div>
+    <div class="legend"><span class="lg"><i style="background:var(--blue)"></i>Budget</span><span class="lg"><i style="background:var(--teal)"></i>Actual</span></div>
+    <div class="chart-wrap"><canvas id="cBva" role="img" aria-label="Budget vs actual by outlet"></canvas></div>
+  </div>
+  <div class="card"><h3>Cost Line Variance vs Budget</h3><div class="csub">Favourable and unfavourable, % of revenue</div>
+    <div class="pr"><div class="pr-lb">Food Cost</div><div class="pr-tr"><div class="pr-fl" style="width:60%;background:var(--green)"></div></div><div class="pr-vl">+0.6</div></div>
+    <div class="pr"><div class="pr-lb">Beverage Cost</div><div class="pr-tr"><div class="pr-fl" style="width:55%;background:var(--red)"></div></div><div class="pr-vl">-0.6</div></div>
+    <div class="pr"><div class="pr-lb">Labour</div><div class="pr-tr"><div class="pr-fl" style="width:70%;background:var(--red)"></div></div><div class="pr-vl">-1.4</div></div>
+    <div class="pr"><div class="pr-lb">Marketing</div><div class="pr-tr"><div class="pr-fl" style="width:48%;background:var(--green)"></div></div><div class="pr-vl">+0.3</div></div>
+    <div class="pr"><div class="pr-lb">Waste</div><div class="pr-tr"><div class="pr-fl" style="width:52%;background:var(--green)"></div></div><div class="pr-vl">+0.5</div></div>
+  </div>
+</div>
+
+<!-- ===================== WORKING CAPITAL ===================== -->
+<div class="page" id="wc">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › Working Capital</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="kpi-lb">Inventory Days (DIO)</div><div class="kpi-vl">11.2</div><div><span class="pill up">▼ 1.4 days</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/></svg></div><div class="kpi-lb">Payables Days (DPO)</div><div class="kpi-vl">38.6</div><div><span class="pill up">▲ 2.1 days</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg></div><div class="kpi-lb">Receivables Days (DSO)</div><div class="kpi-vl">6.8</div><div><span class="pill up">▼ 0.6 days</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-purple"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></div><div class="kpi-lb">Cash Conversion</div><div class="kpi-vl">-20.6</div><div><span class="pill up">favourable</span></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Cash Conversion Cycle Trend</h3><div class="csub">Days, F&amp;B operations run negative CCC</div>
+      <div class="chart-wrap"><canvas id="cCcc" role="img" aria-label="Cash conversion cycle trend"></canvas></div>
+    </div>
+    <div class="card"><h3>Inventory by Category</h3><div class="csub">AED K on hand</div>
+      <div class="pr"><div class="pr-lb">Fresh Produce</div><div class="pr-tr"><div class="pr-fl" style="width:40%;background:var(--green)"></div></div><div class="pr-vl">412</div></div>
+      <div class="pr"><div class="pr-lb">Meat &amp; Seafood</div><div class="pr-tr"><div class="pr-fl" style="width:62%;background:var(--orange)"></div></div><div class="pr-vl">638</div></div>
+      <div class="pr"><div class="pr-lb">Dry Goods</div><div class="pr-tr"><div class="pr-fl" style="width:35%;background:var(--blue)"></div></div><div class="pr-vl">356</div></div>
+      <div class="pr"><div class="pr-lb">Wine &amp; Spirits</div><div class="pr-tr"><div class="pr-fl" style="width:88%;background:var(--purple)"></div></div><div class="pr-vl">902</div></div>
+      <div class="pr"><div class="pr-lb">Beer &amp; Soft</div><div class="pr-tr"><div class="pr-fl" style="width:28%;background:var(--teal)"></div></div><div class="pr-vl">284</div></div>
+      <div class="insight o"><b>Wine &amp; spirits tie-up</b><span>Premium spirits hold the largest stock value at slow turns. Par-level review modelled to release AED 0.3M of working capital.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CASH FLOW ===================== -->
+<div class="page" id="cash">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › Cash Flow</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg></div><div class="kpi-lb">Operating Cash Flow</div><div class="kpi-vl">AED 24.8M</div><div><span class="pill up">▲ 11.0%</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-orange"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></div><div class="kpi-lb">Capex</div><div class="kpi-vl">-AED 8.6M</div><div><span class="pill wn">new outlet fit-out</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/></svg></div><div class="kpi-lb">Free Cash Flow</div><div class="kpi-vl">AED 16.2M</div><div><span class="pill up">▲ 8.4%</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg></div><div class="kpi-lb">FCF Conversion</div><div class="kpi-vl">58.9%</div><div><span class="pill up">of EBITDA</span></div></div>
+  </div>
+  <div class="card"><h3>Cash Flow Bridge</h3><div class="csub">QTD, AED M</div>
+    <div class="wf"><div class="wf-lb">EBITDA</div><div class="wf-tr"><div class="wf-fl" style="width:90%;background:var(--teal)">27.5</div></div><div class="wf-vl" style="color:var(--teal)">27.5</div></div>
+    <div class="wf"><div class="wf-lb">WC Movement</div><div class="wf-tr"><div class="wf-fl" style="width:8%;background:var(--green)">+1.4</div></div><div class="wf-vl" style="color:var(--green)">+1.4</div></div>
+    <div class="wf"><div class="wf-lb">Tax &amp; Interest</div><div class="wf-tr"><div class="wf-fl" style="width:13%;background:var(--red)">-4.1</div></div><div class="wf-vl" style="color:var(--red)">-4.1</div></div>
+    <div class="wf"><div class="wf-lb">Operating CF</div><div class="wf-tr"><div class="wf-fl" style="width:81%;background:var(--blue)">24.8</div></div><div class="wf-vl" style="color:var(--blue)">24.8</div></div>
+    <div class="wf"><div class="wf-lb">Capex</div><div class="wf-tr"><div class="wf-fl" style="width:28%;background:var(--red)">-8.6</div></div><div class="wf-vl" style="color:var(--red)">-8.6</div></div>
+    <div class="wf"><div class="wf-lb">Free Cash Flow</div><div class="wf-tr"><div class="wf-fl" style="width:53%;background:var(--green)">16.2</div></div><div class="wf-vl" style="color:var(--green)">16.2</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Capex vs Depreciation</h3><div class="csub">AED M by quarter</div>
+      <div class="legend"><span class="lg"><i style="background:var(--orange)"></i>Capex</span><span class="lg"><i style="background:var(--t3)"></i>Depreciation</span></div>
+      <div class="chart-wrap sm"><canvas id="cCapex" role="img" aria-label="Capex versus depreciation"></canvas></div>
+    </div>
+    <div class="card"><h3>Operating Cash Flow Trend</h3><div class="csub">AED M monthly</div>
+      <div class="chart-wrap sm"><canvas id="cOcf" role="img" aria-label="Operating cash flow trend"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CAPITAL RETURNS ===================== -->
+<div class="page" id="returns">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › Capital Returns</div>
+  <div class="g4">
+    <div class="kpi"><div class="kpi-ic ic-green"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg></div><div class="kpi-lb">ROCE</div><div class="kpi-vl">21.4%</div><div><span class="pill up">▲ 1.6 pts</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-blue"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/></svg></div><div class="kpi-lb">RONA</div><div class="kpi-vl">19.8%</div><div><span class="pill up">▲ 1.1 pts</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-purple"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg></div><div class="kpi-lb">ROE</div><div class="kpi-vl">26.2%</div><div><span class="pill up">▲ 2.0 pts</span></div></div>
+    <div class="kpi"><div class="kpi-ic ic-teal"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="kpi-lb">Asset Turnover</div><div class="kpi-vl">1.6x</div><div><span class="pill up">▲ 0.1x</span></div></div>
+  </div>
+  <div class="card"><h3>DuPont Decomposition of ROE</h3><div class="csub">Net margin × asset turnover × equity multiplier</div>
+    <div class="wf"><div class="wf-lb">Net Margin</div><div class="wf-tr"><div class="wf-fl" style="width:55%;background:var(--teal)">12.8%</div></div><div class="wf-vl" style="color:var(--teal)">12.8%</div></div>
+    <div class="wf"><div class="wf-lb">Asset Turnover</div><div class="wf-tr"><div class="wf-fl" style="width:70%;background:var(--blue)">1.6x</div></div><div class="wf-vl" style="color:var(--blue)">1.6x</div></div>
+    <div class="wf"><div class="wf-lb">Equity Mult.</div><div class="wf-tr"><div class="wf-fl" style="width:60%;background:var(--purple)">1.28x</div></div><div class="wf-vl" style="color:var(--purple)">1.28x</div></div>
+    <div class="wf"><div class="wf-lb">ROE</div><div class="wf-tr"><div class="wf-fl" style="width:74%;background:var(--green)">26.2%</div></div><div class="wf-vl" style="color:var(--green)">26.2%</div></div>
+  </div>
+  <div class="card"><h3>Return Metrics Trend</h3><div class="csub">ROCE and ROE by quarter</div>
+    <div class="legend"><span class="lg"><i style="background:var(--green)"></i>ROCE</span><span class="lg"><i style="background:var(--purple)"></i>ROE</span></div>
+    <div class="chart-wrap"><canvas id="cReturns" role="img" aria-label="Return metrics trend"></canvas></div>
+  </div>
+</div>
+
+<!-- ===================== IFRS ===================== -->
+<div class="page" id="ifrs">
+  <div class="bc"><a onclick="showPage('overview',document.querySelectorAll('.nav-i')[0])">Overview</a> › IFRS &amp; Compliance</div>
+  <div class="insight b"><b>IFRS 16, outlet leases</b><span>Restaurant and bar premises are recognised as right-of-use assets with corresponding lease liabilities. Variable rent linked to turnover is expensed as incurred.</span></div>
+  <div class="g2">
+    <div class="card"><h3>Right-of-Use Asset Roll-Forward (IFRS 16)</h3><div class="csub">AED M</div>
+      <table><thead><tr><th>Movement</th><th>Amount</th></tr></thead><tbody>
+        <tr><td>Opening ROU asset</td><td>62.4</td></tr>
+        <tr><td>Additions (new outlet leases)</td><td>9.8</td></tr>
+        <tr><td>Depreciation charge</td><td>-7.1</td></tr>
+        <tr><td>Lease modifications</td><td>1.2</td></tr>
+        <tr><td><b>Closing ROU asset</b></td><td><b>66.3</b></td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><h3>Applicable Standards</h3><div class="csub">F&amp;B-relevant treatments</div>
+      <table><thead><tr><th>Standard</th><th>Application</th></tr></thead><tbody>
+        <tr><td>IFRS 16</td><td>Outlet premises and equipment leases as ROU assets</td></tr>
+        <tr><td>IFRS 15</td><td>Loyalty points and prepaid dining vouchers as contract liabilities</td></tr>
+        <tr><td>IAS 2</td><td>Food and beverage inventory at lower of cost and NRV</td></tr>
+        <tr><td>IAS 16</td><td>Kitchen fit-out and equipment, componentised depreciation</td></tr>
+        <tr><td>IAS 36</td><td>Outlet-level CGU impairment on underperforming concepts</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="insight g"><b>IFRS 15, loyalty and vouchers</b><span>Gift cards and loyalty points are deferred as contract liabilities and recognised as revenue on redemption or expiry, with breakage estimated from historical redemption patterns.</span></div>
+  <div class="insight o"><b>IAS 2, inventory provisioning</b><span>Perishable stock carries a provision policy aligned to shelf life. Spoilage above the 3% threshold is reviewed monthly against NRV.</span></div>
+</div>
+
+</div><!-- content -->
+</main>
+</div>
+
+<script>
+const fmt=v=>v;
+Chart.defaults.color='#AEAEB2';
+Chart.defaults.borderColor='#F2F2F7';
+Chart.defaults.font.family="'Figtree', sans-serif";
+Chart.defaults.font.size=11;
+const TEAL='#32ADE6',BLUE='#0071E3',GREEN='#30D158',RED='#FF3B30',ORANGE='#FF9F0A',PURPLE='#BF5AF2',T3='#AEAEB2';
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const noLegend={plugins:{legend:{display:false}}};
+const yGrid={grid:{color:'#F2F2F7'},border:{display:false}};
+const xGrid={grid:{display:false},border:{display:false}};
+
+const chartsBuilt={};
+function build(id){
+ if(chartsBuilt[id])return; chartsBuilt[id]=true;
+ if(id==='overview'){
+  new Chart(cWetDry,{type:'bar',data:{labels:months,datasets:[
+    {label:'Dry',data:[9.8,9.2,10.4,10.1,11.2,11.8,12.4,12.1,12.9],backgroundColor:TEAL,borderRadius:4,borderSkipped:false,stack:'s'},
+    {label:'Wet',data:[5.1,4.8,5.6,5.4,6.1,6.4,6.8,6.6,7.1],backgroundColor:PURPLE,borderRadius:4,borderSkipped:false,stack:'s'}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:{...xGrid,stacked:true},y:{...yGrid,stacked:true}}}});
+  new Chart(cPrime,{type:'line',data:{labels:months,datasets:[
+    {label:'Prime %',data:[59.4,60.1,59.2,58.8,58.4,58.1,57.9,58.2,58.0],borderColor:BLUE,backgroundColor:'rgba(0,113,227,0.08)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:BLUE,pointBorderColor:'#fff',pointBorderWidth:2},
+    {label:'Target',data:Array(9).fill(60),borderColor:RED,borderDash:[5,4],pointRadius:0,tension:0}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:{...yGrid,min:54,max:62}}}});
+ }
+ if(id==='outlet'){
+  new Chart(cOutletRev,{type:'bar',data:{labels:['Riverside','Larder','Sky Bar','Marina','Ember','Courtyard','Cellar','Sea Salt'],datasets:[{data:[24.9,21.1,12.0,20.5,15.5,16.3,11.2,17.0],backgroundColor:TEAL,borderRadius:4,borderSkipped:false}]},options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:yGrid}}});
+  new Chart(cCoverMix,{type:'doughnut',data:{labels:['Casual','Fine Dining','Bar'],datasets:[{data:[57,28,15],backgroundColor:[TEAL,BLUE,PURPLE],borderWidth:3,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'71%',...noLegend}});
+ }
+ if(id==='pl'){
+  new Chart(cCostMix,{type:'doughnut',data:{labels:['Food','Beverage','Labour','Other'],datasets:[{data:[28.4,22.6,29.4,19.6],backgroundColor:[RED,PURPLE,ORANGE,T3],borderWidth:3,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'70%',...noLegend}});
+  new Chart(cMonthly,{type:'bar',data:{labels:months,datasets:[
+    {type:'bar',label:'Revenue',data:[14.9,14.0,16.0,15.5,17.3,18.2,19.2,18.7,20.0],backgroundColor:TEAL,borderRadius:4,borderSkipped:false,yAxisID:'y'},
+    {type:'line',label:'GOP %',data:[23.8,24.1,24.9,25.2,25.6,25.9,26.2,25.8,26.0],borderColor:GREEN,backgroundColor:'rgba(48,209,88,0.08)',tension:0.4,pointRadius:4,pointBackgroundColor:GREEN,pointBorderColor:'#fff',pointBorderWidth:2,yAxisID:'y1'}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:{...yGrid,position:'left'},y1:{position:'right',grid:{display:false},border:{display:false},min:20,max:30}}}});
+ }
+ if(id==='menu'){
+  new Chart(cMenuScatter,{type:'scatter',data:{datasets:[
+    {label:'Stars',data:[{x:5.1,y:64},{x:4.2,y:142},{x:3.8,y:118},{x:4.6,y:88}],backgroundColor:GREEN,pointRadius:8},
+    {label:'Plough',data:[{x:6.7,y:38},{x:5.4,y:30},{x:7.1,y:26}],backgroundColor:BLUE,pointRadius:8},
+    {label:'Puzzle',data:[{x:1.4,y:96},{x:1.1,y:108},{x:0.9,y:84}],backgroundColor:PURPLE,pointRadius:8},
+    {label:'Dog',data:[{x:0.6,y:14},{x:0.8,y:18},{x:0.5,y:11}],backgroundColor:RED,pointRadius:8}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:{...xGrid,title:{display:true,text:'Cover Mix %',color:T3}},y:{...yGrid,title:{display:true,text:'Contribution Margin AED',color:T3}}}}});
+ }
+ if(id==='cost'){
+  new Chart(cCostTrend,{type:'line',data:{labels:months,datasets:[
+    {label:'Food',data:[29.6,29.4,29.1,28.9,28.6,28.5,28.4,28.5,28.4],borderColor:ORANGE,backgroundColor:'rgba(255,159,10,0.08)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:ORANGE,pointBorderColor:'#fff',pointBorderWidth:2},
+    {label:'Beverage',data:[21.4,21.6,21.9,22.1,22.4,22.5,22.6,22.7,22.6],borderColor:PURPLE,backgroundColor:'rgba(191,90,242,0.06)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:PURPLE,pointBorderColor:'#fff',pointBorderWidth:2}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:{...yGrid,min:18,max:32}}}});
+  new Chart(cLabour,{type:'line',data:{labels:months,datasets:[
+    {label:'Labour %',data:[28.1,28.4,28.6,28.9,29.0,29.2,29.4,29.3,29.4],borderColor:RED,backgroundColor:'rgba(255,59,48,0.07)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:RED,pointBorderColor:'#fff',pointBorderWidth:2},
+    {label:'Ceiling',data:Array(9).fill(28),borderColor:T3,borderDash:[5,4],pointRadius:0,tension:0}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:{...yGrid,min:26,max:31}}}});
+ }
+ if(id==='bva'){
+  new Chart(cBva,{type:'bar',data:{labels:['Riverside','Larder','Sky Bar','Marina','Ember','Courtyard','Cellar','Sea Salt'],datasets:[
+    {label:'Budget',data:[23.8,20.4,13.2,20.0,15.0,15.8,11.0,16.4],backgroundColor:BLUE,borderRadius:4,borderSkipped:false},
+    {label:'Actual',data:[24.9,21.1,12.0,20.5,15.5,16.3,11.2,17.0],backgroundColor:TEAL,borderRadius:4,borderSkipped:false}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:yGrid}}});
+ }
+ if(id==='wc'){
+  new Chart(cCcc,{type:'line',data:{labels:['Q1','Q2','Q3','Q4'],datasets:[{label:'CCC',data:[-17.2,-18.6,-19.4,-20.6],borderColor:PURPLE,backgroundColor:'rgba(191,90,242,0.08)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:PURPLE,pointBorderColor:'#fff',pointBorderWidth:2}]},options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:yGrid}}});
+ }
+ if(id==='cash'){
+  new Chart(cCapex,{type:'bar',data:{labels:['Q1','Q2','Q3','Q4'],datasets:[
+    {label:'Capex',data:[6.2,7.1,8.6,5.4],backgroundColor:ORANGE,borderRadius:4,borderSkipped:false},
+    {label:'Dep',data:[5.8,6.0,6.4,6.6],backgroundColor:T3,borderRadius:4,borderSkipped:false}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:yGrid}}});
+  new Chart(cOcf,{type:'line',data:{labels:months,datasets:[{label:'OCF',data:[6.8,6.4,7.2,7.0,7.8,8.1,8.6,8.3,8.9],borderColor:GREEN,backgroundColor:'rgba(48,209,88,0.08)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:GREEN,pointBorderColor:'#fff',pointBorderWidth:2}]},options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:yGrid}}});
+ }
+ if(id==='returns'){
+  new Chart(cReturns,{type:'line',data:{labels:['Q1','Q2','Q3','Q4'],datasets:[
+    {label:'ROCE',data:[19.2,20.1,20.8,21.4],borderColor:GREEN,backgroundColor:'rgba(48,209,88,0.08)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:GREEN,pointBorderColor:'#fff',pointBorderWidth:2},
+    {label:'ROE',data:[23.4,24.2,25.1,26.2],borderColor:PURPLE,backgroundColor:'rgba(191,90,242,0.06)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:PURPLE,pointBorderColor:'#fff',pointBorderWidth:2}]},
+    options:{maintainAspectRatio:false,...noLegend,scales:{x:xGrid,y:yGrid}}});
+ }
+}
+build('overview');
+
+function showPage(id,el){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav-i').forEach(n=>n.classList.remove('active'));
+ if(el)el.classList.add('active');
+ const titles={overview:['F&B Performance Overview','Portfolio-wide bar and restaurant financials'],outlet:['Outlet Performance','Outlet-level P&L and cover economics'],pl:['P&L Analysis','Revenue, cost and margin bridge'],menu:['Menu Engineering','Popularity and contribution margin matrix'],cost:['Cost & Labour','Food, beverage, labour and waste drivers'],bva:['Budget vs Actual','Variance against plan'],wc:['Working Capital','Inventory, payables and cash cycle'],cash:['Cash Flow','Operating, investing and free cash flow'],returns:['Capital Returns','ROCE, ROE and DuPont decomposition'],ifrs:['IFRS & Compliance','Standards applied across F&B operations']};
+ document.getElementById('pt').textContent=titles[id][0];
+ document.getElementById('ps').textContent=titles[id][1];
+ build(id);
+ window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
